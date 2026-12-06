@@ -1,0 +1,43 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+client_secret*.json
+*service-account*.json
+.npmrc
+.aws/
+.ssh/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+.known_hosts
+known_hosts
+
+# Local data and build output
+backups/
+dumps/
+*.dump
+*.sql.gz
+*.sql.bak
+*.log
+/.phase*-cache/
+/backend/.gradle/
+/backend/build/
+/frontend/node_modules/
+/frontend/dist/
+
+# Internal development files
+AGENTS.md
+/GOALS.md
+/PLANS.md
+/PROMPTS.md
+/.agents/
+/.codex/
+/harness/
+/docs/internal/
+/docs/development/

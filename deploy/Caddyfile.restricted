@@ -1,0 +1,46 @@
+{
+	auto_https disable_redirects
+}
+
+(dayflow_backend) {
+	reverse_proxy backend:8080 {
+		header_up -Forwarded
+		header_up X-Forwarded-For {remote_host}
+	}
+}
+
+http://{$DAYFLOW_HOST} {
+	@operator remote_ip {$DAYFLOW_OPERATOR_CIDR}
+	route {
+		redir @operator https://{$DAYFLOW_HOST}{uri} 308
+		respond 403
+	}
+}
+
+https://{$DAYFLOW_HOST} {
+	@googleWebhook {
+		method POST
+		expression {http.request.uri} == '/api/integrations/google/webhook'
+	}
+	@operator remote_ip {$DAYFLOW_OPERATOR_CIDR}
+
+	handle @googleWebhook {
+		import dayflow_backend
+	}
+
+	handle @operator {
+		encode gzip
+		@api path /api /api/*
+		handle @api {
+			import dayflow_backend
+		}
+		handle {
+			root * /srv
+			file_server
+		}
+	}
+
+	handle {
+		respond 403
+	}
+}
